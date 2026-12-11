@@ -1,27 +1,30 @@
 <template>
-  <div v-if="node.type === 'element'" class="pane">
-    <slot name="leaf" :id="node.id"></slot>
+  <!-- TODO: Each TileableLAyout should have a unique ID prefix in order to distinguish separate instances -->
+  <div v-if="node.type === 'element'" class="pane" :id="node.id">
+    <slot :name="node.id" :id="node.id" />
   </div>
 
   <div v-else class="group" :data-direction="node.direction">
     <template v-for="(child, index) in node.children" :key="child.id">
-      <TileableLayout :node="child" ref="child">
-        <template #leaf="{ id }">
-          <slot name="leaf" :id="id" />
-        </template>
-      </TileableLayout>
+      <TileableLayout :node="child" />
       <PaneGutter v-if="index < node.children.length - 1" ref="gutter" :direction="node.direction" :min-drag-offset="minDragOffset" :max-drag-offset="maxDragOffset" />
     </template>
   </div>
+
+  <template v-for="(_, name) in $slots" :key="name">
+    <Teleport defer :to="`#${name}`">
+      <slot :name="name" :id="node.id" />
+    </Teleport>
+  </template>
+
 </template>
 
 <script setup lang="ts">
 import PaneGutter from '@/components/tileable-layout/PaneGutter.vue'
 import type { LayoutNode } from '@/components/tileable-layout/types'
-import { useElementSize } from '@vueuse/core';
-import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 
-defineSlots<{ leaf(props: { id: string }): void }>()
+defineSlots<{ [name: string]: (props: { id: string }) => void }>()
 
 const { node } = defineProps<{ node: LayoutNode }>()
 
@@ -29,7 +32,7 @@ const minDragOffset = ref(Number.NEGATIVE_INFINITY)
 const maxDragOffset = ref(Number.POSITIVE_INFINITY)
 
 const gutterRef = useTemplateRef('gutter')
-const childRef = useTemplateRef('child')
+// const childRef = useTemplateRef<ComponentPublicInstance>('child')
 
 const gridTemplateCss = computed(() => {
   if (node.type === 'element') return '100%'

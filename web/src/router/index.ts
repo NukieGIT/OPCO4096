@@ -23,6 +23,12 @@ const router = createRouter({
       alias: '/ee',
       component: () => import('../views/EnhancedEmulationView.vue'),
     },
+    {
+      path: '/layout-test',
+      name: 'layout-test',
+      alias: '/lt',
+      component: () => import('../views/LayoutTestView.vue'),
+    },
   ],
 })
 
